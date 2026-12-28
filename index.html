@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpråkFlow — NO / EN тренажёр</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e2433;
+      --muted: #647087;
+      --border: #e1e6f0;
+      --primary: #3b5bdb;
+      --primary-hover: #2f49b5;
+      --primary-soft: #eef2ff;
+      --success: #2b8a3e;
+      --success-soft: #ebfbee;
+      --warn: #d9480f;
+      --warn-soft: #fff4e6;
+      --danger: #c92a2a;
+      --danger-soft: #fff5f5;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(20, 30, 60, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .tab-btn:hover { background: var(--bg); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #cbd5ff;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 20px 60px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h2 { margin: 0; font-size: 1.15rem; }
+    h3 { margin: 0 0 10px; font-size: 1rem; }
+    p.muted, .muted { color: var(--muted); font-size: 0.9rem; margin: 4px 0; }
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover { background: var(--bg); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #ffc9c9; }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: #ffd8a8; }
+    .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field { margin-bottom: 12px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .reader-box {
+      background: #fafbff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 1.08rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      user-select: text;
+      cursor: text;
+    }
+
+    .text-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .text-pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .text-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    #sel-popup {
+      position: fixed;
+      display: none;
+      z-index: 100;
+      background: #1e2433;
+      color: #fff;
+      padding: 6px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      gap: 6px;
+      align-items: center;
+    }
+    #sel-popup button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 7px;
+    }
+    #sel-popup button.secondary { background: #334155; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      display: none;
+      max-width: 420px;
+    }
+    .toast.ok { background: var(--success); color: #fff; display: block; }
+    .toast.err { background: var(--danger); color: #fff; display: block; }
+    .toast.info { background: #1e2433; color: #fff; display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .badge-manual { background: var(--primary-soft); color: var(--primary); }
+    .badge-auto { background: var(--success-soft); color: var(--success); }
+
+    .flashcard {
+      background: #fafbff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .flashcard:hover { border-color: #b1c0ff; }
+    .fc-dir {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+    .fc-main { font-size: 1.7rem; font-weight: 800; margin-bottom: 8px; }
+    .fc-forms { font-size: 0.95rem; color: #3b5bdb; font-weight: 600; margin-bottom: 8px; }
+    .fc-sub { font-size: 1.2rem; font-weight: 700; color: var(--success); margin-top: 10px; }
+    .fc-ctx { font-size: 0.9rem; color: var(--muted); margin-top: 10px; max-width: 600px; font-style: italic; }
+
+    .sm2-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .status-box {
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .status-box.ok { display: block; background: var(--success-soft); color: var(--success); border: 1px solid #b2f2bb; }
+    .status-box.err { display: block; background: var(--danger-soft); color: var(--danger); border: 1px solid #ffc9c9; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.25);
+    }
+
+    .stats-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .drill-item, .q-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fafbff;
+    }
+    .drill-ru { font-weight: 700; margin-bottom: 8px; }
+    .drill-fb {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+    .stat-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">SpråkFlow</div>
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" data-lang="NO">🇳🇴 NO</button>
+      <button type="button" class="lang-btn" data-lang="EN">🇬🇧 EN</button>
+    </div>
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="reader">📖 Текст</button>
+      <button type="button" class="tab-btn" data-tab="vocab">🗂️ Словарь</button>
+      <button type="button" class="tab-btn" data-tab="review">🔁 Повторение</button>
+      <button type="button" class="tab-btn" data-tab="practice">✍️ Тренировка</button>
+      <button type="button" class="tab-btn" data-tab="backup">💾 Импорт и бэкап</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- READER TAB -->
+  <section id="tab-reader" class="section active">
+    <div class="card">
+      <div class="card-header">
+        <h2>Тексты (<span class="cur-lang-label">NO</span>)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-speak-text" class="btn-sm">🔊 Озвучить</button>
+          <button type="button" id="btn-stop-speech" class="btn-sm btn-danger" style="display:none;">⏹ Стоп</button>
+          <button type="button" id="btn-toggle-add-text" class="btn-primary btn-sm">+ Новый текст</button>
+        </div>
+      </div>
+
+      <div id="text-list" class="text-list"></div>
+
+      <div id="add-text-panel" style="display:none; background:#f8f9fc; border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
+        <div class="field">
+          <label>Название текста</label>
+          <input type="text" id="new-text-title" placeholder="Например: Hverdag i Oslo" />
+        </div>
+        <div class="field">
+          <label>Текст</label>
+          <textarea id="new-text-content" placeholder="Вставьте или напишите текст..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-save-text" class="btn-primary btn-sm">Сохранить текст</button>
+          <button type="button" id="btn-cancel-text" class="btn-sm">Отмена</button>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-bottom:8px;">Выделите любое слово или выражение в тексте ниже — появится кнопка <b>«В словарь (авто)»</b> или <b>«В словарь вручную»</b>.</p>
+      <div id="reader-box" class="reader-box"></div>
+    </div>
+  </section>
+
+  <!-- VOCAB TAB -->
+  <section id="tab-vocab" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h2>Словарь (<span class="cur-lang-label">NO</span>) — <span id="vocab-count">0</span></h2>
+        <button type="button" id="btn-add-word" class="btn-primary btn-sm">+ Добавить карточку</button>
+      </div>
+      <div class="field" style="max-width:340px;">
+        <input type="text" id="vocab-search" placeholder="Поиск по слову, переводу или формам..." />
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Слово / выражение</th>
+              <th>Перевод</th>
+              <th>Формы / грамматика</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="vocab-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW TAB -->
+  <section id="tab-review" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h2>Повторение SM-2 (<span class="cur-lang-label">NO</span>)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="review-direction" style="width:auto;">
+            <option value="forward">NO/EN → RU (узнавание)</option>
+            <option value="reverse">RU → NO/EN (вспоминание)</option>
+            <option value="mixed">Смешанный режим</option>
+          </select>
+          <button type="button" id="btn-flip-card" class="btn-sm">Перевернуть</button>
+        </div>
+      </div>
+      <div class="stats-row" id="review-stats"></div>
+      <div id="flashcard-area">
+        <div id="flashcard" class="flashcard">
+          <div class="fc-dir" id="fc-dir"></div>
+          <div class="fc-main" id="fc-main"></div>
+          <div class="fc-forms" id="fc-forms" style="display:none;"></div>
+          <div class="fc-sub" id="fc-sub" style="display:none;"></div>
+          <div class="fc-ctx" id="fc-ctx" style="display:none;"></div>
+        </div>
+        <div style="text-align:center; margin-top:12px; display:flex; gap:8px; justify-content:center;">
+          <button type="button" id="btn-speak-card" class="btn-sm">🔊 Произнести</button>
+          <button type="button" id="btn-stop-speech-card" class="btn-sm btn-danger" style="display:none;">⏹ Стоп</button>
+        </div>
+        <div id="sm2-buttons" class="sm2-buttons" style="display:none;">
+          <button type="button" class="btn-danger" data-grade="0">Снова (0)</button>
+          <button type="button" class="btn-warn" data-grade="1">Трудно (1)</button>
+          <button type="button" class="btn-primary" data-grade="2">Хорошо (2)</button>
+          <button type="button" class="btn-success" data-grade="3">Легко (3)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE TAB -->
+  <section id="tab-practice" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2>Вопросы по тексту (<span class="cur-lang-label">NO</span>)</h2>
+          <button type="button" id="btn-gen-questions" class="btn-primary btn-sm">✨ Сгенерировать вопросы</button>
+        </div>
+        <p class="muted">Вопросы формируются на языке текста (<span class="cur-lang-label">NO</span>).</p>
+        <div id="questions-list" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Перевод предложений (RU → <span class="cur-lang-label">NO</span>)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="drill-word-select" style="width:auto; max-width:190px;"></select>
+            <button type="button" id="btn-gen-drills" class="btn-primary btn-sm">✨ 5 предложений</button>
+          </div>
+        </div>
+        <p class="muted">Живые предложения генерируются через ваш ключ Gemini API (без кривых шаблонов).</p>
+        <div id="gemini-drill-status" class="status-box"></div>
+        <div id="drills-list" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>История проверок и ошибок</h3>
+      <div id="practice-history" class="muted">Пока нет проверенных ответов.</div>
+    </div>
+  </section>
+
+  <!-- BACKUP & IMPORT TAB -->
+  <section id="tab-backup" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Импорт новых слов (список пар)</h3>
+        <p class="muted">Для файлов вида <code>[{"no": "...", "ru": "..."}]</code> или <code>[{"en": "...", "ru": "..."}]</code>. Дубликаты пропускаются, прогресс SM-2 не сбрасывается.</p>
+        <div class="field" style="margin-top:10px;">
+          <label>Целевой язык</label>
+          <select id="import-pairs-lang">
+            <option value="NO">Норвежский (NO)</option>
+            <option value="EN">Английский (EN)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Выберите JSON-файл со списком слов</label>
+          <input type="file" id="import-pairs-file" accept=".json,application/json" />
+        </div>
+        <div class="field">
+          <label>Или вставьте JSON-массив вручную</label>
+          <textarea id="import-pairs-paste" placeholder='[{"no": "fleksibilitet", "ru": "гибкость"}]'></textarea>
+        </div>
+        <button type="button" id="btn-import-pairs-paste" class="btn-primary btn-sm">Загрузить пары из текста</button>
+        <div id="import-pairs-status" class="status-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Резервная копия (полный перенос базы)</h3>
+        <p class="muted">Для переноса всех текстов, словарей NO/EN, прогресса SM-2 и истории между браузерами или на GitHub Pages.</p>
+        <div style="margin:12px 0;">
+          <button type="button" id="btn-export-backup" class="btn-primary">⬇ Экспорт бэкапа (.json)</button>
+        </div>
+        <div class="field">
+          <label>Режим восстановления бэкапа</label>
+          <select id="backup-mode">
+            <option value="merge">Объединить с текущей базой</option>
+            <option value="replace">Полностью заменить базу</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Загрузить файл бэкапа</label>
+          <input type="file" id="import-backup-file" accept=".json,application/json" />
+        </div>
+        <div id="backup-status" class="status-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Ключ Gemini API и автовыбор модели</h3>
+      <p class="muted">Хранится только локально в браузере (<code>localStorage</code>). Приложение само найдёт рабочую модель для вашего ключа через API Google.</p>
+      <div class="field" style="max-width:460px; margin-top:10px;">
+        <label>Gemini API Key</label>
+        <input type="password" id="gemini-api-key" placeholder="AIza..." />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btn-save-api-key" class="btn-sm btn-primary">Сохранить ключ</button>
+        <button type="button" id="btn-detect-model" class="btn-sm">Найти рабочую модель и проверить</button>
+      </div>
+      <div id="api-key-status" class="status-box"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating selection popup -->
+<div id="sel-popup">
+  <button type="button" id="btn-sel-translate">➕ В словарь (авто)</button>
+  <button type="button" id="btn-sel-manual" class="secondary">В словарь вручную</button>
+</div>
+
+<!-- Word Edit/Add Modal -->
+<div id="word-modal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="word-modal-title">Редактировать карточку</h3>
+    <input type="hidden" id="wm-id" />
+    <div class="field"><label>Слово / выражение</label><input type="text" id="wm-term" /></div>
+    <div class="field">
+      <label>Перевод (RU)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="wm-translation" />
+        <button id="btn-wm-autotranslate" class="btn-sm" type="button" title="Автоперевод">🌐</button>
+      </div>
+    </div>
+    <div class="field"><label>Формы / грамматика (необязательно)</label><input type="text" id="wm-forms" placeholder="Например: går – gikk – har gått" /></div>
+    <div class="field"><label>Контекст</label><textarea id="wm-context" style="min-height:64px;"></textarea></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button id="btn-wm-cancel" type="button">Отмена</button>
+      <button id="btn-wm-save" class="btn-primary" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "sprakflow_state_v2";
+  const API_KEY_STORAGE = "sprakflow_gemini_key";
+  const MODEL_STORAGE = "sprakflow_gemini_model";
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const uid = (p = "id") => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const DEFAULT_STATE = {
+    NO: {
+      texts: [{
+        id: "no-starter-1",
+        title: "Hverdag og natur i Norge",
+        content: "Å bo i Norge betyr at man lærer seg å sette pris på naturen, uansett hvordan været er. Det finnes et kjent norsk uttrykk som sier at «det finnes ikke dårlig vær, bare dårlige klær».\n\nHver søndag går mange familier på tur i skogen eller på fjellet. De tar med seg matpakke og varm drikke på termos. Selv om det regner eller blåser, er det viktig å komme seg ut i frisk luft."
+      }],
+      activeTextId: "no-starter-1",
+      words: [{
+        id: "no-word-1",
+        term: "å sette pris på",
+        translation: "ценить",
+        forms: "setter – satte – har satt",
+        context: "Å bo i Norge betyr at man lærer seg å sette pris på naturen.",
+        textId: "no-starter-1",
+        isManual: true,
+        sm2Forward: { step: 0, nextReview: todayStr(), mastery: 0 },
+        sm2Reverse: { step: 0, nextReview: todayStr(), mastery: 0 }
+      }],
+      errorLog: [], questions: [], drills: [], history: []
+    },
+    EN: {
+      texts: [{
+        id: "en-starter-1",
+        title: "Building Daily Learning Habits",
+        content: "Learning a new language is rarely about memorizing hundreds of grammar rules overnight. Instead, it comes down to consistency and meaningful context.\n\nWhen you read texts that genuinely interest you, your brain naturally picks up useful expressions and sentence patterns."
+      }],
+      activeTextId: "en-starter-1",
+      words: [{
+        id: "en-word-1",
+        term: "to come down to",
+        translation: "сводиться к",
+        forms: "come – came – come",
+        context: "Instead, it comes down to consistency and meaningful context.",
+        textId: "en-starter-1",
+        isManual: true,
+        sm2Forward: { step: 0, nextReview: todayStr(), mastery: 0 },
+        sm2Reverse: { step: 0, nextReview: todayStr(), mastery: 0 }
+      }],
+      errorLog: [], questions: [], drills: [], history: []
+    }
+  };
+
+  let state = loadState();
+  let curLang = "NO";
+  let selectedText = "";
+  let selectedContext = "";
+  let reviewCard = null;
+  let reviewDir = "forward";
+  let isFlipped = false;
+  let speechTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.NO || parsed.EN)) return normalizeState(parsed);
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function normalizeState(obj) {
+    const out = {};
+    for (const l of ["NO", "EN"]) {
+      const src = obj[l] || {};
+      out[l] = {
+        texts: Array.isArray(src.texts) ? src.texts : [],
+        activeTextId: src.activeTextId || (src.texts && src.texts[0] ? src.texts[0].id : null),
+        words: (Array.isArray(src.words) ? src.words : []).map(w => ({
+          id: w.id || uid("w"),
+          term: w.term || w.word || "",
+          translation: w.translation || "",
+          forms: w.forms || "",
+          context: w.context || "",
+          textId: w.textId || null,
+          isManual: Boolean(w.isManual),
+          sm2Forward: w.sm2Forward || { step: 0, nextReview: todayStr(), mastery: 0 },
+          sm2Reverse: w.sm2Reverse || { step: 0, nextReview: todayStr(), mastery: 0 }
+        })),
+        errorLog: Array.isArray(src.errorLog) ? src.errorLog : [],
+        questions: Array.isArray(src.questions) ? src.questions : [],
+        drills: Array.isArray(src.drills) ? src.drills : [],
+        history: Array.isArray(src.history) ? src.history : []
+      };
+    }
+    return out;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg, type = "info") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = `toast ${type}`;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.className = "toast"; }, 4200);
+  }
+
+  function setStatus(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `status-box ${type}`;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  // Speech with working STOP button
+  function setSpeechButtons(playing) {
+    document.getElementById("btn-stop-speech").style.display = playing ? "inline-flex" : "none";
+    document.getElementById("btn-stop-speech-card").style.display = playing ? "inline-flex" : "none";
+  }
+
+  function stopSpeech() {
+    clearTimeout(speechTimer);
+    speechTimer = null;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeechButtons(false);
+  }
+
+  function speakText(text, langCode) {
+    if (!("speechSynthesis" in window) || !text) return;
+    stopSpeech();
+    const chunks = text.match(/[^.!?…\n]+[.!?…\n]?/g)?.map(s => s.trim()).filter(Boolean) || [text];
+    let i = 0;
+    setSpeechButtons(true);
+    const playNext = () => {
+      if (i >= chunks.length) {
+        setSpeechButtons(false);
+        return;
+      }
+      const ut = new SpeechSynthesisUtterance(chunks[i++]);
+      ut.lang = langCode === "NO" ? "nb-NO" : "en-GB";
+      ut.rate = 0.94;
+      ut.onend = () => { speechTimer = setTimeout(playNext, 70); };
+      ut.onerror = () => setSpeechButtons(false);
+      window.speechSynthesis.speak(ut);
+    };
+    playNext();
+  }
+
+  // Auto-discover working Gemini model for the user's API key
+  async function findWorkingModel(apiKey) {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+    if (!res.ok) throw new Error(`HTTP ${res.status} при запросе списка моделей`);
+    const data = await res.json();
+    const models = (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => m.name.replace(/^models\//, ""));
+    const preferred = models.find(n => /flash/i.test(n) && !/image|tts|audio|live|thinking/i.test(n)) || models[0];
+    if (!preferred) throw new Error("Для этого ключа не найдено текстовых моделей.");
+    return { preferred, models };
+  }
+
+  async function callGeminiWithStatus(prompt) {
+    const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    if (!apiKey) return { ok: false, text: null, error: "Ключ Gemini API не сохранён." };
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    let candidates = [];
+
+    try {
+      const found = await findWorkingModel(apiKey);
+      const saved = (localStorage.getItem(MODEL_STORAGE) || "").trim();
+      candidates = Array.from(new Set([saved, found.preferred, ...found.models].filter(Boolean)));
+    } catch (e) {
+      return { ok: false, text: null, error: e.message };
+    }
+
+    let lastErr = "Неизвестная ошибка Gemini API";
+
+    for (const model of candidates) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+
+          if (res.ok) {
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+            if (text) {
+              localStorage.setItem(MODEL_STORAGE, model);
+              return { ok: true, text, error: null, model };
+            }
+            lastErr = `Пустой ответ от ${model}`;
+            break;
+          }
+
+          const errBody = await res.text().catch(() => "");
+          lastErr = `HTTP ${res.status} (${model})${errBody ? ": " + errBody.slice(0, 140) : ""}`;
+
+          if (res.status === 503 || res.status === 429) {
+            await sleep(900 * (attempt + 1));
+            continue;
+          }
+          if (res.status === 404) {
+            localStorage.removeItem(MODEL_STORAGE);
+            break;
+          }
+          if (res.status === 401 || res.status === 403) {
+            return { ok: false, text: null, error: lastErr };
+          }
+          break;
+        } catch (e) {
+          lastErr = `Сеть (${model}): ${e.message}`;
+          await sleep(500);
+        }
+      }
+    }
+
+    return { ok: false, text: null, error: lastErr };
+  }
+
+  async function translateWord(term, langCode) {
+    const ai = await callGeminiWithStatus(
+      `Переведи с ${langCode === "NO" ? "норвежского (bokmål)" : "английского"} на русский кратко (1-3 слова, без пояснений): "${term}"`
+    );
+    if (ai.ok && ai.text) return ai.text.replace(/^["«]|["»]$/g, "");
+    const langPair = langCode === "NO" ? "nb|ru" : "en|ru";
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(term)}&langpair=${encodeURIComponent(langPair)}`);
+    if (!res.ok) throw new Error("Не удалось связаться с переводчиком");
+    const data = await res.json();
+    return data?.responseData?.translatedText?.trim() || "";
+  }
+
+  // Rendering
+  function renderAll() {
+    document.querySelectorAll(".cur-lang-label").forEach(el => el.textContent = curLang);
+    document.getElementById("import-pairs-lang").value = curLang;
+    renderReader();
+    renderVocab();
+    renderReviewStats();
+    renderPractice();
+  }
+
+  function renderReader() {
+    const langObj = state[curLang];
+    const listEl = document.getElementById("text-list");
+    listEl.innerHTML = "";
+    langObj.texts.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "text-pill" + (t.id === langObj.activeTextId ? " active" : "");
+      btn.textContent = t.title;
+      btn.onclick = () => { stopSpeech(); langObj.activeTextId = t.id; saveState(); renderReader(); };
+      listEl.appendChild(btn);
+    });
+    const active = langObj.texts.find(t => t.id === langObj.activeTextId) || langObj.texts[0];
+    document.getElementById("reader-box").textContent = active ? active.content : "Добавьте первый текст.";
+  }
+
+  function renderVocab() {
+    const q = (document.getElementById("vocab-search").value || "").trim().toLowerCase();
+    const words = state[curLang].words;
+    const filtered = words.filter(w =>
+      !q || w.term.toLowerCase().includes(q) || w.translation.toLowerCase().includes(q) || (w.forms || "").toLowerCase().includes(q)
+    );
+    document.getElementById("vocab-count").textContent = words.length;
+    const tbody = document.getElementById("vocab-tbody");
+    tbody.innerHTML = "";
+    filtered.forEach(w => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(w.term)}</strong></td>
+        <td>${escapeHtml(w.translation)}</td>
+        <td class="muted">${escapeHtml(w.forms || "—")}</td>
+        <td><span class="badge ${w.isManual ? "badge-manual" : "badge-auto"}">${w.isManual ? "Вручную" : "Авто"}</span></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-sm" data-act="speak" data-id="${w.id}">🔊</button>
+          <button type="button" class="btn-sm" data-act="edit" data-id="${w.id}">✏️</button>
+          <button type="button" class="btn-sm btn-danger" data-act="del" data-id="${w.id}">🗑</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("button").forEach(btn => {
+      const word = state[curLang].words.find(x => x.id === btn.dataset.id);
+      if (!word) return;
+      btn.onclick = () => {
+        if (btn.dataset.act === "speak") speakText(word.term, curLang);
+        if (btn.dataset.act === "edit") openWordModal(word);
+        if (btn.dataset.act === "del") {
+          state[curLang].words = state[curLang].words.filter(x => x.id !== word.id);
+          saveState(); renderVocab(); renderReviewStats();
+        }
+      };
+    });
+  }
+
+  const INTERVALS = [1, 3, 7, 14, 30, 60];
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function renderReviewStats() {
+    const words = state[curLang].words;
+    const today = todayStr();
+    const dueFwd = words.filter(w => (w.sm2Forward?.nextReview || today) <= today).length;
+    const dueRev = words.filter(w => (w.sm2Reverse?.nextReview || today) <= today).length;
+    document.getElementById("review-stats").innerHTML = `
+      <div class="stat-pill">Всего карточек: ${words.length}</div>
+      <div class="stat-pill">К повторению (NO/EN → RU): ${dueFwd}</div>
+      <div class="stat-pill">К повторению (RU → NO/EN): ${dueRev}</div>`;
+  }
+
+  function pickNextCard() {
+    stopSpeech();
+    const words = state[curLang].words;
+    if (!words.length) {
+      reviewCard = null;
+      document.getElementById("fc-dir").textContent = "Пусто";
+      document.getElementById("fc-main").textContent = "В словаре пока нет карточек";
+      document.getElementById("fc-forms").style.display = "none";
+      document.getElementById("fc-sub").style.display = "none";
+      document.getElementById("fc-ctx").style.display = "none";
+      document.getElementById("sm2-buttons").style.display = "none";
+      return;
+    }
+    const mode = document.getElementById("review-direction").value;
+    const today = todayStr();
+    const dir = mode === "mixed" ? (Math.random() < 0.5 ? "forward" : "reverse") : mode;
+    const key = dir === "forward" ? "sm2Forward" : "sm2Reverse";
+    const due = words.filter(w => (w[key]?.nextReview || today) <= today);
+    const pool = due.length ? due : words;
+    reviewCard = pool[Math.floor(Math.random() * pool.length)];
+    reviewDir = dir;
+    isFlipped = false;
+    drawCard();
+  }
+
+  function drawCard() {
+    if (!reviewCard) return;
+    const isFwd = reviewDir === "forward";
+    document.getElementById("fc-dir").textContent = isFwd ? `${curLang} → RU` : `RU → ${curLang}`;
+    document.getElementById("fc-main").textContent = isFwd ? reviewCard.term : reviewCard.translation;
+    const formsEl = document.getElementById("fc-forms");
+    const subEl = document.getElementById("fc-sub");
+    const ctxEl = document.getElementById("fc-ctx");
+    if (isFlipped) {
+      subEl.textContent = isFwd ? reviewCard.translation : reviewCard.term;
+      subEl.style.display = "block";
+      formsEl.textContent = reviewCard.forms || "";
+      formsEl.style.display = reviewCard.forms ? "block" : "none";
+      ctxEl.textContent = reviewCard.context || "";
+      ctxEl.style.display = reviewCard.context ? "block" : "none";
+      document.getElementById("sm2-buttons").style.display = "flex";
+    } else {
+      subEl.style.display = "none";
+      formsEl.style.display = (!isFwd && reviewCard.forms) ? "block" : "none";
+      if (!isFwd && reviewCard.forms) formsEl.textContent = "Подсказка (формы): " + reviewCard.forms;
+      ctxEl.style.display = "none";
+      document.getElementById("sm2-buttons").style.display = "none";
+    }
+  }
+
+  function gradeCard(grade) {
+    if (!reviewCard) return;
+    const key = reviewDir === "forward" ? "sm2Forward" : "sm2Reverse";
+    const s = reviewCard[key] || { step: 0, nextReview: todayStr(), mastery: 0 };
+    if (grade === 0) {
+      s.step = 0; s.mastery = Math.max(0, (s.mastery || 0) - 1); s.nextReview = todayStr();
+    } else {
+      s.step = Math.min(INTERVALS.length - 1, (s.step || 0) + (grade === 1 ? 0 : (grade === 3 ? 2 : 1)));
+      s.mastery = Math.min(10, (s.mastery || 0) + grade);
+      s.nextReview = addDays(todayStr(), grade === 1 ? 1 : INTERVALS[s.step]);
+    }
+    reviewCard[key] = s;
+    saveState(); renderReviewStats(); pickNextCard();
+  }
+
+  function openWordModal(word = null) {
+    document.getElementById("word-modal-title").textContent = word ? "Редактировать карточку" : "Новая карточка";
+    document.getElementById("wm-id").value = word ? word.id : "";
+    document.getElementById("wm-term").value = word ? word.term : "";
+    document.getElementById("wm-translation").value = word ? word.translation : "";
+    document.getElementById("wm-forms").value = word ? (word.forms || "") : "";
+    document.getElementById("wm-context").value = word ? (word.context || "") : "";
+    document.getElementById("word-modal").classList.add("open");
+  }
+
+  // Selection popup in reader
+  const selPopup = document.getElementById("sel-popup");
+  const readerBox = document.getElementById("reader-box");
+
+  function showSelectionPopup() {
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().trim() : "";
+    if (!txt || txt.length > 140 || !readerBox.contains(sel.anchorNode)) {
+      selPopup.style.display = "none"; return;
+    }
+    selectedText = txt;
+    const full = readerBox.textContent || "";
+    const idx = full.indexOf(txt);
+    selectedContext = idx >= 0 ? full.slice(Math.max(0, full.lastIndexOf(".", idx) + 1), (full.indexOf(".", idx + txt.length) >= 0 ? full.indexOf(".", idx + txt.length) + 1 : full.length)).trim() : "";
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    selPopup.style.display = "flex";
+    selPopup.style.left = Math.min(window.innerWidth - 310, Math.max(10, rect.left)) + "px";
+    selPopup.style.top = Math.max(10, rect.top - 48) + "px";
+  }
+
+  readerBox.addEventListener("mouseup", () => setTimeout(showSelectionPopup, 10));
+  readerBox.addEventListener("touchend", () => setTimeout(showSelectionPopup, 50));
+  document.addEventListener("mousedown", (e) => {
+    if (!selPopup.contains(e.target) && !readerBox.contains(e.target)) selPopup.style.display = "none";
+  });
+
+  document.getElementById("btn-sel-translate").onclick = async () => {
+    const term = selectedText, ctx = selectedContext;
+    selPopup.style.display = "none";
+    if (!term) return;
+    showToast(`Перевожу «${term}»...`, "info");
+    try {
+      const translation = await translateWord(term, curLang);
+      const existing = state[curLang].words.find(w => w.term.toLowerCase() === term.toLowerCase());
+      if (existing) {
+        if (!existing.isManual && translation) existing.translation = translation;
+        showToast(`«${term}» уже есть в словаре`, "info");
+      } else {
+        state[curLang].words.unshift({
+          id: uid("w"), term, translation: translation || "", forms: "", context: ctx,
+          textId: state[curLang].activeTextId || null, isManual: false,
+          sm2Forward: { step: 0, nextReview: todayStr(), mastery: 0 },
+          sm2Reverse: { step: 0, nextReview: todayStr(), mastery: 0 }
+        });
+        saveState(); renderVocab(); renderReviewStats();
+        showToast(translation ? `Добавлено: ${term} — ${translation}` : `Добавлено «${term}»`, "ok");
+      }
+    } catch (e) {
+      openWordModal({ id: "", term, translation: "", forms: "", context: ctx });
+    } finally {
+      window.getSelection()?.removeAllRanges();
+    }
+  };
+
+  document.getElementById("btn-sel-manual").onclick = () => {
+    selPopup.style.display = "none";
+    openWordModal({ id: "", term: selectedText, translation: "", forms: "", context: selectedContext });
+  };
+
+  // Import word pairs
+  function importWordPairsFromText(rawText, targetLang) {
+    const parsed = JSON.parse(rawText.replace(/^\uFEFF/, "").trim());
+    if (!Array.isArray(parsed)) throw new Error('Ожидается JSON-массив пар слов, например [{"no": "...", "ru": "..."}].');
+    const existing = state[targetLang].words || [];
+    const seen = new Set(existing.map(w => w.term.trim().toLowerCase()));
+    let added = 0, skipped = 0;
+    for (const item of parsed) {
+      const term = String(item.no || item.en || item.term || item.word || "").trim();
+      const translation = String(item.ru || item.translation || "").trim();
+      if (!term || !translation) continue;
+      if (seen.has(term.toLowerCase())) { skipped++; continue; }
+      existing.push({
+        id: uid("imp"), term, translation, forms: String(item.forms || "").trim(),
+        context: String(item.context || "").trim(), textId: state[targetLang].activeTextId || null,
+        isManual: true, sm2Forward: { step: 0, nextReview: todayStr(), mastery: 0 },
+        sm2Reverse: { step: 0, nextReview: todayStr(), mastery: 0 }
+      });
+      seen.add(term.toLowerCase()); added++;
+    }
+    state[targetLang].words = existing;
+    saveState(); renderVocab(); renderReviewStats();
+    return { added, skipped };
+  }
+
+  document.getElementById("import-pairs-file").addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const targetLang = document.getElementById("import-pairs-lang").value;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const res = importWordPairsFromText(String(reader.result || ""), targetLang);
+        setStatus("import-pairs-status", `Готово! Добавлено в ${targetLang}: ${res.added} (пропущено дубликатов: ${res.skipped}).`, "ok");
+      } catch (err) { setStatus("import-pairs-status", "Ошибка импорта пар: " + err.message, "err"); }
+      finally { e.target.value = ""; }
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  document.getElementById("btn-import-pairs-paste").onclick = () => {
+    try {
+      const res = importWordPairsFromText(document.getElementById("import-pairs-paste").value, document.getElementById("import-pairs-lang").value);
+      setStatus("import-pairs-status", `Готово! Добавлено: ${res.added} (пропущено: ${res.skipped}).`, "ok");
+    } catch (err) { setStatus("import-pairs-status", "Ошибка импорта пар: " + err.message, "err"); }
+  };
+
+  // Backup Export & Import
+  document.getElementById("btn-export-backup").onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sprakflow-backup-${todayStr()}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    showToast("Резервная копия скачана", "ok");
+  };
+
+  document.getElementById("import-backup-file").addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const mode = document.getElementById("backup-mode").value;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "").replace(/^\uFEFF/, "").trim());
+        const root = (parsed && parsed.data && (parsed.data.NO || parsed.data.EN)) ? parsed.data : parsed;
+        if (!root || (!root.NO && !root.EN)) throw new Error("В этом файле нет разделов NO/EN.");
+        const incoming = normalizeState(root);
+        if (mode === "replace") state = incoming;
+        else {
+          for (const l of ["NO", "EN"]) {
+            const mergeById = (a, b) => Array.from(new Map([...a, ...b].map(x => [x.id, x])).values());
+            state[l].texts = mergeById(state[l].texts, incoming[l].texts);
+            state[l].words = mergeById(state[l].words, incoming[l].words);
+            state[l].errorLog = mergeById(state[l].errorLog, incoming[l].errorLog);
+            state[l].questions = mergeById(state[l].questions, incoming[l].questions);
+            state[l].drills = mergeById(state[l].drills, incoming[l].drills);
+            state[l].history = mergeById(state[l].history, incoming[l].history);
+            if (!state[l].activeTextId && incoming[l].activeTextId) state[l].activeTextId = incoming[l].activeTextId;
+          }
+        }
+        saveState(); renderAll();
+        setStatus("backup-status", "Бэкап восстановлен.", "ok");
+      } catch (err) { setStatus("backup-status", "Ошибка бэкапа: " + err.message, "err"); }
+      finally { e.target.value = ""; }
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  // Practice
+  function renderPractice() {
+    const langObj = state[curLang];
+    const sel = document.getElementById("drill-word-select");
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+    langObj.words.forEach(w => {
+      const opt = document.createElement("option");
+      opt.value = w.id; opt.textContent = `${w.term} (${w.translation || "—"})`;
+      sel.appendChild(opt);
+    });
+    if (prevVal && langObj.words.some(w => w.id === prevVal)) sel.value = prevVal;
+
+    const qList = document.getElementById("questions-list");
+    qList.innerHTML = langObj.questions.length ? "" : '<p class="muted">Нажмите «Сгенерировать вопросы».</p>';
+    langObj.questions.forEach((q, idx) => {
+      const div = document.createElement("div");
+      div.className = "q-item";
+      div.innerHTML = `<div class="drill-ru">${idx + 1}. ${escapeHtml(q.question)}</div>
+        <textarea data-qid="${q.id}" placeholder="Ваш ответ...">${escapeHtml(q.userAnswer || "")}</textarea>
+        <div style="margin-top:8px;"><button type="button" class="btn-sm btn-primary" data-qcheck="${q.id}">Проверить</button></div>
+        ${q.feedback ? `<div class="drill-fb">${escapeHtml(q.feedback)}</div>` : ""}`;
+      qList.appendChild(div);
+    });
+    qList.querySelectorAll("button[data-qcheck]").forEach(btn => {
+      btn.onclick = () => {
+        const q = langObj.questions.find(x => x.id === btn.dataset.qcheck);
+        const ta = qList.querySelector(`textarea[data-qid="${btn.dataset.qcheck}"]`);
+        if (!q || !ta) return;
+        q.userAnswer = ta.value.trim();
+        q.feedback = q.userAnswer ? `Ответ сохранён. Опора: ${q.hint || ""}` : "Введите ответ.";
+        langObj.history.unshift({ date: todayStr(), prompt: q.question, answer: q.userAnswer });
+        saveState(); renderPractice();
+      };
+    });
+
+    const dList = document.getElementById("drills-list");
+    const drills = (langObj.drills || []).slice(0, 5);
+    dList.innerHTML = drills.length ? "" : '<p class="muted">Выберите слово и нажмите «5 предложений».</p>';
+    drills.forEach((d, idx) => {
+      const div = document.createElement("div");
+      div.className = "drill-item";
+      div.innerHTML = `<div class="drill-ru">${idx + 1}. ${escapeHtml(d.ruSentence)}</div>
+        <input type="text" data-did="${d.id}" value="${escapeHtml(d.userTranslation || "")}" placeholder="Переведите на ${curLang}..." />
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-sm btn-primary" data-dcheck="${d.id}">Проверить</button>
+          <button type="button" class="btn-sm" data-dshow="${d.id}">Эталон</button>
+        </div>
+        ${d.feedback ? `<div class="drill-fb">${escapeHtml(d.feedback)}</div>` : ""}`;
+      dList.appendChild(div);
+    });
+    dList.querySelectorAll("button[data-dcheck]").forEach(btn => {
+      btn.onclick = async () => {
+        const d = langObj.drills.find(x => x.id === btn.dataset.dcheck);
+        const inp = dList.querySelector(`input[data-did="${btn.dataset.dcheck}"]`);
+        if (!d || !inp) return;
+        d.userTranslation = inp.value.trim();
+        const w = langObj.words.find(x => x.id === d.wordId);
+        const targetTerm = w ? w.term : "";
+        const ai = await callGeminiWithStatus(
+          `Проверь перевод на ${curLang}. Русское: "${d.ruSentence}". Выражение: "${targetTerm}". Ответ: "${d.userTranslation}". Дай краткий разбор на русском и естественный вариант.`
+        );
+        d.feedback = ai.ok ? ai.text : `Gemini не ответил (${ai.error}). Ориентир: ${d.reference || targetTerm}`;
+        langObj.history.unshift({ date: todayStr(), prompt: d.ruSentence, answer: d.userTranslation });
+        saveState(); renderPractice();
+      };
+    });
+    dList.querySelectorAll("button[data-dshow]").forEach(btn => {
+      btn.onclick = () => {
+        const d = langObj.drills.find(x => x.id === btn.dataset.dshow);
+        if (!d) return;
+        d.feedback = "Эталон: " + (d.reference || "");
+        saveState(); renderPractice();
+      };
+    });
+
+    const histEl = document.getElementById("practice-history");
+    histEl.innerHTML = langObj.history.length
+      ? langObj.history.slice(0, 10).map(h => `<div style="padding:6px 0; border-bottom:1px solid var(--border);"><b>[${escapeHtml(h.date)}]</b> ${escapeHtml(h.prompt)} → <i>${escapeHtml(h.answer || "—")}</i></div>`).join("")
+      : "Пока нет проверенных ответов.";
+  }
+
+  document.getElementById("btn-gen-questions").onclick = async () => {
+    const langObj = state[curLang];
+    const active = langObj.texts.find(t => t.id === langObj.activeTextId) || langObj.texts[0];
+    if (!active) return;
+    const sentences = active.content.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 15);
+    const langName = curLang === "NO" ? "norsk (bokmål)" : "English";
+    const ai = await callGeminiWithStatus(
+      `Lag 3 naturlige forståelsesspørsmål på ${langName} basert på teksten under. Kun spørsmålene, ett per linje:\n${active.content.slice(0, 1500)}`
+    );
+    if (ai.ok && ai.text) {
+      langObj.questions = ai.text.split("\n").map(l => l.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean).slice(0, 3)
+        .map((question, i) => ({ id: uid("q"), question, hint: sentences[i] || "", userAnswer: "", feedback: null }));
+      showToast(`Вопросы готовы (${ai.model})`, "ok");
+    } else {
+      langObj.questions = curLang === "NO"
+        ? [
+            { id: uid("q"), question: "Hva handler den første delen av teksten om?", hint: sentences[0] || "", userAnswer: "", feedback: null },
+            { id: uid("q"), question: "Hvilken hovedtanke trekkes fram i teksten?", hint: sentences[1] || "", userAnswer: "", feedback: null },
+            { id: uid("q"), question: "Hvilken detalj synes du er viktigst?", hint: sentences[sentences.length - 1] || "", userAnswer: "", feedback: null }
+          ]
+        : [
+            { id: uid("q"), question: "What is the main idea of the opening paragraph?", hint: sentences[0] || "", userAnswer: "", feedback: null },
+            { id: uid("q"), question: "Which habit does the text emphasize?", hint: sentences[1] || "", userAnswer: "", feedback: null },
+            { id: uid("q"), question: "Which detail stood out most to you?", hint: sentences[sentences.length - 1] || "", userAnswer: "", feedback: null }
+          ];
+      showToast(`Gemini не ответил (${ai.error}) — показаны базовые вопросы`, "err");
+    }
+    saveState(); renderPractice();
+  };
+
+  document.getElementById("btn-gen-drills").onclick = async () => {
+    const langObj = state[curLang];
+    const word = langObj.words.find(w => w.id === document.getElementById("drill-word-select").value) || langObj.words[0];
+    if (!word) return;
+    const langName = curLang === "NO" ? "норвежский (bokmål)" : "английский";
+    const ai = await callGeminiWithStatus(
+      `Составь 5 естественных, живых русских предложений для перевода на ${langName}, в каждом должен передаваться смысл "${word.term}" (перевод в словаре: "${word.translation}"). Без скобок и нумерации, ровно 5 строк.`
+    );
+    if (ai.ok && ai.text) {
+      const ruLines = ai.text.split("\n")
+        .map(l => l.replace(/^[-*\d.\s]+/, "").replace(/\s*\([^)]*\)/g, "").trim())
+        .filter(Boolean).slice(0, 5);
+      langObj.drills = ruLines.map(ruSentence => ({
+        id: uid("d"), wordId: word.id, ruSentence,
+        reference: `${word.term}${word.forms ? " (" + word.forms + ")" : ""}`, userTranslation: "", feedback: null
+      }));
+      setStatus("gemini-drill-status", `Сгенерировано через ${ai.model}.`, "ok");
+      showToast("Создано 5 предложений", "ok");
+    } else {
+      langObj.drills = [{
+        id: uid("d"),
+        wordId: word.id,
+        ruSentence: `Переведите выражение «${word.term}» (${word.translation || "без перевода"}) с учётом контекста: ${word.context || "пример не сохранён"}.`,
+        reference: `${word.term}${word.forms ? " (" + word.forms + ")" : ""}`,
+        userTranslation: "",
+        feedback: null
+      }];
+      setStatus("gemini-drill-status", `Gemini не ответил: ${ai.error}.`, "err");
+      showToast(ai.error && ai.error.includes("503") ? "Сервер Gemini временно перегружен (503), попробуйте ещё раз" : "Ошибка Gemini — проверьте ключ во вкладке «Импорт и бэкап»", "err");
+    }
+    saveState(); renderPractice();
+  };
+
+  // UI Navigation
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.onclick = () => {
+      stopSpeech();
+      curLang = btn.dataset.lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderAll();
+      if (document.getElementById("tab-review").classList.contains("active")) pickNextCard();
+    };
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      stopSpeech();
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+      if (tab === "review") pickNextCard();
+      if (tab === "vocab") renderVocab();
+      if (tab === "practice") renderPractice();
+    };
+  });
+
+  document.getElementById("btn-toggle-add-text").onclick = () => {
+    const p = document.getElementById("add-text-panel");
+    p.style.display = p.style.display === "none" ? "block" : "none";
+  };
+  document.getElementById("btn-cancel-text").onclick = () => { document.getElementById("add-text-panel").style.display = "none"; };
+  document.getElementById("btn-save-text").onclick = () => {
+    const title = document.getElementById("new-text-title").value.trim() || "Без названия";
+    const content = document.getElementById("new-text-content").value.trim();
+    if (!content) return;
+    const id = uid("txt");
+    state[curLang].texts.push({ id, title, content });
+    state[curLang].activeTextId = id;
+    document.getElementById("new-text-title").value = "";
+    document.getElementById("new-text-content").value = "";
+    document.getElementById("add-text-panel").style.display = "none";
+    saveState(); renderReader();
+  };
+
+  document.getElementById("btn-speak-text").onclick = () => {
+    const active = state[curLang].texts.find(t => t.id === state[curLang].activeTextId);
+    if (active) speakText(active.content, curLang);
+  };
+  document.getElementById("btn-stop-speech").onclick = stopSpeech;
+  document.getElementById("btn-stop-speech-card").onclick = stopSpeech;
+
+  document.getElementById("vocab-search").addEventListener("input", renderVocab);
+  document.getElementById("btn-add-word").onclick = () => openWordModal(null);
+  document.getElementById("btn-wm-cancel").onclick = () => document.getElementById("word-modal").classList.remove("open");
+
+  document.getElementById("btn-wm-autotranslate").onclick = async () => {
+    const term = document.getElementById("wm-term").value.trim();
+    if (!term) return;
+    try { const tr = await translateWord(term, curLang); if (tr) document.getElementById("wm-translation").value = tr; } catch (e) {}
+  };
+
+  document.getElementById("btn-wm-save").onclick = () => {
+    const id = document.getElementById("wm-id").value;
+    const term = document.getElementById("wm-term").value.trim();
+    const translation = document.getElementById("wm-translation").value.trim();
+    const forms = document.getElementById("wm-forms").value.trim();
+    const context = document.getElementById("wm-context").value.trim();
+    if (!term) return;
+    if (id) {
+      const w = state[curLang].words.find(x => x.id === id);
+      if (w) Object.assign(w, { term, translation, forms, context, isManual: true });
+    } else {
+      state[curLang].words.unshift({
+        id: uid("w"), term, translation, forms, context, textId: state[curLang].activeTextId || null,
+        isManual: true, sm2Forward: { step: 0, nextReview: todayStr(), mastery: 0 },
+        sm2Reverse: { step: 0, nextReview: todayStr(), mastery: 0 }
+      });
+    }
+    saveState(); document.getElementById("word-modal").classList.remove("open");
+    renderVocab(); renderReviewStats(); showToast("Сохранено", "ok");
+  };
+
+  document.getElementById("review-direction").addEventListener("change", pickNextCard);
+  document.getElementById("flashcard").onclick = () => { if (reviewCard) { isFlipped = !isFlipped; drawCard(); } };
+  document.getElementById("btn-flip-card").onclick = () => { if (reviewCard) { isFlipped = !isFlipped; drawCard(); } };
+  document.getElementById("btn-speak-card").onclick = () => { if (reviewCard) speakText(reviewCard.term, curLang); };
+  document.querySelectorAll("#sm2-buttons button").forEach(btn => { btn.onclick = () => gradeCard(Number(btn.dataset.grade)); });
+
+  // API key controls
+  document.getElementById("gemini-api-key").value = localStorage.getItem(API_KEY_STORAGE) || "";
+  document.getElementById("btn-save-api-key").onclick = () => {
+    localStorage.setItem(API_KEY_STORAGE, document.getElementById("gemini-api-key").value.trim());
+    localStorage.removeItem(MODEL_STORAGE);
+    setStatus("api-key-status", "Ключ сохранён локально.", "ok");
+    showToast("Ключ сохранён", "ok");
+  };
+  document.getElementById("btn-detect-model").onclick = async () => {
+    const k = document.getElementById("gemini-api-key").value.trim();
+    localStorage.setItem(API_KEY_STORAGE, k);
+    localStorage.removeItem(MODEL_STORAGE);
+    setStatus("api-key-status", "Ищу доступную модель...", "ok");
+    try {
+      const f = await findWorkingModel(k);
+      localStorage.setItem(MODEL_STORAGE, f.preferred);
+      const ping = await callGeminiWithStatus("Ответь одним словом: OK");
+      if (ping.ok) setStatus("api-key-status", `Работает: ${f.preferred}\nДоступно: ${f.models.slice(0, 6).join(", ")}`, "ok");
+      else setStatus("api-key-status", "Ошибка теста: " + ping.error, "err");
+    } catch (e) {
+      setStatus("api-key-status", "Ошибка: " + e.message, "err");
+    }
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
